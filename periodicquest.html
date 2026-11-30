@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Periodic Table Quest</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mut:#5b667c;--pr:#4f46e5;--ok:#16a34a;--bad:#dc2626;--bd:#d9deea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131c;--card:#1a1f2d;--tx:#eef1f8;--mut:#9aa5bd;--pr:#818cf8;--ok:#4ade80;--bad:#f87171;--bd:#2c3347}}
+:root[data-theme="dark"]{--bg:#10131c;--card:#1a1f2d;--tx:#eef1f8;--mut:#9aa5bd;--pr:#818cf8;--ok:#4ade80;--bad:#f87171;--bd:#2c3347}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:12px}
+.wrap{max-width:820px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin:0 auto 14px;max-width:560px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:0 0 10px}
+p{line-height:1.5;color:var(--mut);margin:6px 0}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:12px;padding:13px 20px;font-weight:600;width:100%;margin-top:10px}
+.btn.alt{background:transparent;color:var(--pr);border:2px solid var(--pr)}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--tx);border:2px solid var(--bd);border-radius:12px;padding:12px;margin-top:8px}
+.opt.ok{border-color:var(--ok)}.opt.bad{border-color:var(--bad)}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px;line-height:1.4}
+#stage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{width:100%;display:block;border-radius:14px;border:2px solid var(--bd);background:#7ec8ff}
+#ov{position:absolute;inset:0;background:rgba(10,14,25,.7);border-radius:14px;display:none;align-items:center;justify-content:center;padding:10px;overflow:auto}
+#ov .card{margin:0;width:100%;padding:16px}
+.pad{display:flex;justify-content:space-between;margin-top:10px;gap:10px}
+.pad div{display:flex;gap:10px}
+.pad button{width:74px;height:64px;border-radius:16px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-size:26px;touch-action:none}
+.pad button.j{width:110px;background:var(--pr);color:#fff;border-color:var(--pr)}
+.row{margin:14px 0}.row label{display:block;font-size:14px;margin-bottom:6px}
+.scale{display:flex;gap:6px}
+.scale button{flex:1;padding:10px 0;border:2px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font-weight:600}
+.scale button.on{background:var(--pr);border-color:var(--pr);color:#fff}
+.big{font-size:40px;font-weight:800;color:var(--pr)}.hid{display:none}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:30px 18px 22px;text-align:center;background:linear-gradient(160deg,#4f46e5,#7c3aed 55%,#db2777);color:#fff;max-width:560px;margin:0 auto 14px}
+.pt{position:absolute;inset:0;display:grid;grid-template-columns:repeat(9,1fr);gap:6px;padding:8px;opacity:.18;pointer-events:none}
+.pt i{aspect-ratio:1;border:2px solid #fff;border-radius:6px;font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.hero>*:not(.pt){position:relative}
+.logo{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:92px;height:92px;background:#fff;color:#4f46e5;border-radius:18px;font-weight:800;font-size:40px;box-shadow:0 8px 0 rgba(0,0,0,.25);animation:bob 2s ease-in-out infinite}
+.logo small{font-size:9px;font-weight:700;color:#7c3aed}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.hero h1{font-size:34px;letter-spacing:-.5px;margin:16px 0 4px;color:#fff}
+.hero p{color:#e9e7ff}
+.play{background:#fbbf24;color:#3b2a00;border:0;border-radius:16px;padding:16px;width:100%;font-size:20px;font-weight:800;box-shadow:0 6px 0 #b8860b;margin-top:16px}
+.play:active{transform:translateY(4px);box-shadow:0 2px 0 #b8860b}
+.wl{display:grid;gap:8px;max-width:560px;margin:0 auto 14px}
+.w{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;font-weight:600}
+.w b{display:flex;width:44px;height:44px;border-radius:10px;align-items:center;justify-content:center;color:#fff;font-size:18px;flex:none}
+.w span{font-size:13px;color:var(--mut);font-weight:400}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:560px;margin:0 auto 14px;text-align:center;font-size:12px;color:var(--mut)}
+.how div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 6px}
+.how em{display:block;font-size:26px;font-style:normal;margin-bottom:4px}
+.stars{font-size:38px;letter-spacing:6px}
+body.home{background:radial-gradient(circle at 20% 0%,#6d28d9 0,transparent 45%),radial-gradient(circle at 90% 30%,#db2777 0,transparent 40%),linear-gradient(180deg,#1e1b4b,#312e81 60%,#0f172a);background-attachment:fixed;color:#fff}
+body.home .wrap>p{color:#e9e7ff}
+body.home .hero{box-shadow:0 12px 40px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.25)}
+body.home .w,body.home .how div{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(6px)}
+body.home .w span,body.home .how div{color:#ddd9ff}
+.pad{gap:6px}.pad button{width:62px;height:62px}.pad button.j{width:92px}
+body.home{background:#000}
+.frame{max-width:560px;margin:0 auto 16px;padding:14px;background:repeating-linear-gradient(135deg,#ecd096 0 10px,#d6ae70 10px 20px);border:3px solid #7a5a2c;border-radius:6px;box-shadow:0 0 0 3px #000}
+.scene{position:relative;height:380px;overflow:hidden;background:linear-gradient(#8fd9ee,#cdf2f4);border:3px solid #3b2a14}
+.mt{position:absolute;bottom:60px;clip-path:polygon(0 100%,32% 6%,58% 42%,80% 14%,100% 100%);background:linear-gradient(135deg,#ece6d2 0 52%,#b8b09a 52%)}
+.m1{left:-12%;width:75%;height:250px}.m2{left:38%;width:80%;height:200px;filter:brightness(.93)}.m3{left:18%;width:40%;height:130px;filter:brightness(1.05)}
+.hl{position:absolute;bottom:57px;border-radius:50% 50% 0 0;background:#3fae49;border:3px solid #1e6b2a;border-bottom:0}
+.h1{left:-10%;width:48%;height:130px}.h2{right:-12%;width:52%;height:95px;background:#52c85c}
+.cl{position:absolute;width:76px;height:26px;background:#fff;border-radius:20px;opacity:.95;animation:drift 14s linear infinite alternate}
+.cl::before{content:"";position:absolute;left:14px;top:-14px;width:36px;height:30px;background:#fff;border-radius:50%}
+.c1{top:150px;left:8%}.c2{top:190px;right:10%;animation-duration:18s}
+@keyframes drift{to{transform:translateX(40px)}}
+.ttl{position:absolute;top:24px;left:0;right:0;text-align:center;z-index:3}
+.ttl span{display:block;font:900 44px/1.02 "Arial Black",Impact,sans-serif;-webkit-text-stroke:7px #111;paint-order:stroke fill;text-shadow:0 5px 0 #111;letter-spacing:2px}
+.t1{color:#ef3b2d}.t2{color:#2fc24a;font-size:62px!important}
+.ttl small{display:inline-block;margin-top:14px;font:700 12px/1 monospace;color:#1b3a1b;background:rgba(255,255,255,.7);padding:5px 10px;border-radius:4px;letter-spacing:1px}
+.stack{position:absolute;right:14%;bottom:62px;display:flex;flex-direction:column;z-index:2}
+.stack i{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,#ffd23f 60%,#e0a100);border:2px solid #9a6a00;font:700 11px/28px monospace;font-style:normal;text-align:center;color:#6b4500;margin-top:-3px;animation:wig 1.6s ease-in-out infinite}
+.stack i:nth-child(2){animation-delay:.2s}.stack i:nth-child(3){animation-delay:.4s}.stack i:nth-child(4){animation-delay:.6s}
+@keyframes wig{50%{transform:translateX(4px)}}
+.man{position:absolute;left:24%;bottom:62px;width:26px;height:40px;border:2px solid #111;background:linear-gradient(#dc2626 0 24%,#fcd5b0 24% 50%,#2563eb 50% 100%);z-index:2;animation:hop 1.1s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(-14px)}}
+.gr{position:absolute;left:0;right:0;bottom:0;height:62px;background:linear-gradient(#52c85c 0 14px,#1e6b2a 14px 18px,#c9965a 18px);text-align:center;padding-top:30px;font:700 12px monospace;color:#5a3a14;letter-spacing:1px;z-index:3}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const LV=[
+{name:"World 1: Symbol Scout",len:2200,gaps:[[650,760],[1300,1420]],bx:[300,520,900,1550,1950],en:[430,1000,1700],pl:[[1100,290,110]],
+q:[["What is the symbol for Sodium?",["Na","So","S","Sd"],0,"Na comes from the Latin natrium."],
+["Which element has the symbol Fe?",["Fluorine","Iron","Francium","Fermium"],1,"Fe is from the Latin ferrum, meaning iron."],
+["The symbol for Gold is…",["Go","Gd","Au","Ag"],2,"Au comes from the Latin aurum."],
+["Which symbol stands for Potassium?",["P","Po","Pt","K"],3,"K is from the Latin kalium."],
+["Atomic number 6 is which element?",["Carbon","Oxygen","Nitrogen","Boron"],0,"Carbon has 6 protons, so Z = 6."]]},
+{name:"World 2: Family Finder",len:2400,gaps:[[600,720],[1100,1230],[1700,1830]],bx:[300,850,1400,1950,2200],en:[400,950,1500,2050],pl:[[1400,290,100]],
+q:[["Group 1 elements (except H) are called…",["Alkaline earth metals","Alkali metals","Halogens","Noble gases"],1,"Alkali metals are soft, highly reactive metals."],
+["Which group contains the halogens?",["Group 2","Group 16","Group 17","Group 18"],2,"Halogens (F, Cl, Br, I) are in Group 17."],
+["Noble gases are unreactive because they have…",["One valence electron","A full valence shell","Seven valence electrons","Metallic bonding"],1,"A full outer shell makes them stable."],
+["Elements in the same group share the same number of…",["Protons","Energy levels","Valence electrons","Neutrons"],2,"Same valence electrons means similar properties."],
+["How many periods are in the modern periodic table?",["5","7","8","18"],1,"There are 7 periods (horizontal rows)."]]},
+{name:"World 3: Trend Master",len:2600,gaps:[[560,680],[1000,1130],[1500,1630],[2000,2130]],bx:[300,800,1250,1800,2350],en:[400,850,1300,1850,2300],pl:[[1250,290,100]],
+q:[["Across a period (left to right), atomic radius generally…",["Increases","Decreases","Stays the same","Doubles"],1,"Greater nuclear charge pulls electrons closer."],
+["Down a group, atomic radius generally…",["Increases","Decreases","Stays the same","Becomes zero"],0,"More energy levels are added."],
+["Which has the highest electronegativity?",["Cs","Na","F","O"],2,"Fluorine is the most electronegative element."],
+["Ionization energy across a period generally…",["Decreases","Increases","Is constant","Is random"],1,"Electrons are held tighter as nuclear charge grows."],
+["Who ordered the modern table by atomic number?",["Mendeleev","Dalton","Moseley","Bohr"],2,"Moseley showed atomic number, not mass, orders the elements."]]}
+];
+const CRIT=["Content: the lessons match Grade 12 Physical Science competencies.","Gameplay: the game is fun, engaging and motivating.","Design: the screens, colors and text are clear and appealing.","Usability: the game is easy to use and navigate.","Learning value: the game helps me understand the periodic table."];
+const app=document.getElementById("app");
+const W=800,H=400,G=.6;
+let mute=false,boss=null,shield=0,magnet=0,pus=[],coins=[],parts=[],streak=0,run=false,lvl=0,score=0,lives=3,asked=0,correct=0,P,solids,enemies,L,cam=0,msg="",msgT=0,paused=false,rate=[0,0,0,0,0];
+const K={l:0,r:0,j:0};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function home(){
+document.body.className="home";streak=0;run=false;lvl=0;score=0;lives=3;asked=0;correct=0;rate=[0,0,0,0,0];
+app.innerHTML=`<div class="frame"><div class="scene"><div class="mt m1"></div><div class="mt m2"></div><div class="mt m3"></div><div class="hl h1"></div><div class="hl h2"></div><div class="cl c1"></div><div class="cl c2"></div>
+<div class="ttl"><span class="t1">PERIODIC</span><span class="t2">QUEST</span><small>GRADE 12 PHYSICAL SCIENCE</small></div>
+<div class="stack">${["H","He","Li","C"].map(s=>`<i>${s}</i>`).join("")}</div><div class="man"></div>
+<div class="gr">★ 118 ELEMENTS · 3 WORLDS ★</div></div></div>
+<button class="play" style="max-width:560px;display:block;margin:0 auto 16px" onclick="startGame()">▶ PLAY</button>
+<p style="text-align:center;font-size:12px">← → move · Space jump (hold = higher) · Touch buttons on phone</p>`}
+function oldHome(){streak=0;run=false;lvl=0;score=0;lives=3;asked=0;correct=0;rate=[0,0,0,0,0];
+app.innerHTML=`<div class="hero"><div class="pt">${["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca","Fe","Cu","Zn","Au","Ag","Br","Kr","Sn","I","Xe","Pb","U","Hg","Rn","Ra","Pt"].map((s,i)=>`<i style="animation-delay:${i*.15}s">${s}</i>`).join("")}</div>
+<div class="logo">Pq<small>PERIODIC TABLE</small></div><h1>Periodic Table Quest</h1><p>Grade 12 Physical Science · Platform Adventure</p>
+<button class="play" onclick="startGame()">▶ PLAY</button></div>
+<div class="how"><div><em>🏃</em>Run &amp; jump</div><div><em>❓</em>Hit ? blocks to answer</div><div><em>🚩</em>Collect all, reach the flag</div></div>
+<div class="wl">${LV.map((l,i)=>`<div class="w"><b style="background:${["#4f46e5","#f97316","#7c3aed"][i]}">${i+1}</b><div>${l.name.split(": ")[1]}<br><span>${["Elements &amp; symbols","Groups &amp; periods","Periodic trends"][i]} · ${l.bx.length} questions</span></div></div>`).join("")}</div>
+<p style="text-align:center;font-size:13px">🪙 Coins · 🔥 Streaks · 🛡🧲 Power-ups · 🪜 Moving platforms · 👾 Boss in World 3</p><p style="text-align:center;font-size:12px">← → move · Space jump (hold = higher) · Touch buttons on phone</p>`}
+
+function startGame(){
+app.innerHTML=`<div id="stage"><canvas id="c" width="${W}" height="${H}"></canvas><div id="ov"></div></div>
+<div class="pad"><div><button id="bl">◀</button><button id="br">▶</button></div><button id="bm" style="width:44px;font-size:18px" onclick="home()">🏠</button><button id="bs" style="width:44px;font-size:18px" onclick="mute=!mute;this.textContent=mute?'🔇':'🔊'">🔊</button><button class="j" id="bj">JUMP</button></div>`;
+const bind=(id,k)=>{const b=document.getElementById(id);["pointerdown"].forEach(e=>b.addEventListener(e,ev=>{ev.preventDefault();K[k]=1}));["pointerup","pointerleave","pointercancel"].forEach(e=>b.addEventListener(e,()=>K[k]=0))};
+bind("bl","l");bind("br","r");bind("bj","j");
+document.body.className="";snd(440,.05,"sine",.01);run=true;load();requestAnimationFrame(loop)}
+
+function load(){
+L=LV[lvl];paused=false;cam=0;
+solids=[];let x=0;
+[...L.gaps,[L.len,L.len]].forEach(g=>{if(g[0]>x)solids.push({x,y:360,w:g[0]-x,h:40,g:1});x=g[1]});
+L.pl.forEach(p=>solids.push({x:p[0],y:p[1],w:p[2],h:16}));
+[1,3].forEach(i=>{const g=L.gaps[i];if(g)solids.push({x:g[0]-30,y:290,w:64,h:14,m:1,dx:1.4,x0:g[0]-30,x1:g[1]-34})});
+L.bx.forEach((bx,i)=>solids.push({x:bx,y:250,w:32,h:32,b:1,q:i,used:0}));
+enemies=L.en.map(ex=>({x:ex,y:336,w:28,h:24,x0:ex,dir:1,alive:1}));
+boss=lvl===2?{x:L.len-420,y:280,w:80,h:80,hp:3,dir:-1,inv:0,x0:L.len-440,x1:L.len-150,vy:0,t:0,alive:1}:null;
+if(boss)enemies=enemies.filter(e=>e.x<L.len-500);
+shield=0;magnet=0;
+pus=[[.3,"S"],[.62,"M"]].map(a=>{let px=L.len*a[0];while(L.gaps.some(g=>px>g[0]-70&&px<g[1]+70)||L.bx.some(b=>Math.abs(b-px)<50))px+=40;return{x:px,y:312,w:24,h:24,t:a[1]}});
+if(lvl==2)pus.push({x:L.len-700,y:312,w:24,h:24,t:"S"});
+coins=[];parts=[];
+for(let cx=160;cx<L.len-160;cx+=130){if(!L.gaps.some(g=>cx>g[0]-50&&cx<g[1]+50)&&!L.bx.some(b=>Math.abs(b-cx)<60))coins.push({x:cx,y:310,w:16,h:16})}
+L.gaps.forEach(g=>{const m=(g[0]+g[1])/2;[[-30,290],[0,260],[30,290]].forEach(o=>coins.push({x:m+o[0]-8,y:o[1],w:16,h:16}))});
+P={x:40,y:300,w:26,h:36,vx:0,vy:0,on:false,inv:0,face:1,cx:40,cy:300,coy:0}}
+
+function ov(html){const o=document.getElementById("ov");if(!o)return;o.innerHTML=html;o.style.display=html?"flex":"none"}
+
+function hit(s,bq){
+s.used=1;paused=true;asked++;snd(500,.12,"triangle",.1,900);boom(s.x+16,s.y+16,14,"#fbbf24");
+const d=bq||L.q[s.q],opts=shuffle(d[1].map((t,k)=>({t,k})));
+ov(`<div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="logo" style="width:40px;height:40px;font-size:22px;border-radius:10px;box-shadow:none;animation:none;background:#fbbf24;color:#3b2a00">?</div><small style="color:var(--mut)">${L.name}</small></div><h2>${d[0]}</h2>${opts.map(o=>`<button class="opt" data-k="${o.k}">${o.t}</button>`).join("")}<div id="fb"></div></div>`);
+let done=0;
+document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+if(done)return;done=1;const ok=+b.dataset.k===d[2];
+document.querySelectorAll(".opt").forEach(o=>{if(+o.dataset.k===d[2])o.classList.add("ok")});
+let pts=0;snd(ok?880:150,.25,ok?"square":"sawtooth",.08,ok?1320:70);if(ok){streak++;pts=100+Math.min(streak-1,4)*25;score+=pts;correct++;if(streak%3===0)lives=Math.min(lives+1,5)}else{streak=0;b.classList.add("bad");lives--}
+document.getElementById("fb").innerHTML=`<div class="fb">${ok?"✅ Correct! +"+pts+(streak>1?" 🔥 x"+streak+" streak":"")+(streak%3===0?" · ❤️ +1 life!":""):"❌ Not quite. −1 life."} ${d[3]}</div><button class="btn" id="nx">${lives<=0?"See results":"Continue"}</button>`;
+document.getElementById("nx").onclick=()=>{ov("");if(lives<=0)return over(false);paused=false;if(bq&&ok)dmgBoss()}})}
+
+function hurt(fall){
+if(!fall&&shield){shield=0;P.inv=70;snd(300,.2,"sawtooth",.08,100);boom(P.x+13,P.y+18,14,"#38bdf8");msg="Shield broken!";msgT=50;return}
+snd(180,.35,"sawtooth",.1,60);lives--;if(lives<=0)return over(false);
+P.x=P.cx;P.y=P.cy;P.vx=P.vy=0;P.inv=90;if(!fall){msg="Ouch!";msgT=60}}
+
+function over(win){
+run=false;ov("");
+const pct=asked?Math.round(correct/asked*100):0;
+const rank=pct>=90?"Element Master":pct>=70?"Lab Expert":pct>=50?"Chemist in Training":"Rookie Researcher";
+app.innerHTML=`<div class="card"><h2>${win?"🏆 Quest complete!":"Game over"}</h2><div class="stars">${"⭐".repeat(pct>=90?3:pct>=60?2:1)}</div><div class="big">${score}</div>
+<p>Questions correct: <b>${correct}/${asked}</b> (${pct}%) · Rank: <b>${rank}</b></p>
+<button class="btn" onclick="survey()">Rate the game</button><button class="btn alt" onclick="home()">Play again</button></div>`}
+
+const boom=(x,y,n,c)=>{for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*6,vy:-Math.random()*5,t:30,c})};
+const ftxt=(x,y,t)=>parts.push({x,y,vx:0,vy:-1,t:45,txt:t,c:"#fff"});
+let AC;const snd=(f,d=.1,t="square",v=.08,s=0)=>{if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);if(s)o.frequency.exponentialRampToValueAtTime(s,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(n+d)}catch(e){}};
+const BQ=[["Which has the largest atomic radius?",["Li","Na","K","Rb"],3,"Rb is lowest in this group, so it has the most energy levels."],["Ionization energy is lowest for…",["F","Na","Cs","Cl"],2,"Cs is far down Group 1, so its outer electron is easiest to remove."],["Which element is a halogen?",["Argon","Chlorine","Sodium","Calcium"],1,"Chlorine is in Group 17."]];
+function dmgBoss(){boss.hp--;snd(120,.4,"sawtooth",.12,40);boom(boss.x+40,boss.y+40,24,"#f43f5e");ftxt(boss.x+40,boss.y-20,"HIT!");if(boss.hp<=0){boss.alive=0;score+=500;msg="Boss defeated! Reach the flag!";msgT=150;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.2,"square",.07),i*120))}}
+const ov2=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+
+function update(){
+if(paused)return;
+for(const s of solids)if(s.m){s.x+=s.dx;if(s.x<s.x0||s.x>s.x1)s.dx*=-1;if(P.ride===s)P.x+=s.dx}
+P.ride=null;
+P.vx=(K.r-K.l)*4;if(P.vx)P.face=P.vx>0?1:-1;
+if(P.on)P.coy=7;else if(P.coy>0)P.coy--;
+if(K.j&&P.coy>0){P.vy=-12.5;P.on=false;P.coy=0;snd(300,.15,"square",.06,650);boom(P.x+13,P.y+36,4,"#fff")}
+if(!K.j&&P.vy<-4.5)P.vy=-4.5;
+const pb=P.y+P.h;
+P.x+=P.vx;if(P.x<0)P.x=0;if(P.x>L.len-P.w)P.x=L.len-P.w;
+for(const s of solids)if(ov2(P,s)){P.x=P.vx>0?s.x-P.w:s.x+s.w}
+P.y+=P.vy;P.vy=Math.min(P.vy+G,14);P.on=false;
+for(const s of solids)if(ov2(P,s)){
+if(P.vy>0){P.y=s.y-P.h;P.on=true;if(s.m)P.ride=s;if(s.g){P.cx=s.x+20;P.cy=320}}
+else{P.y=s.y+s.h;if(s.b&&!s.used){P.vy=1;hit(s);return}}
+P.vy=0}
+if(P.y>H+80)hurt(1);
+if(P.inv>0)P.inv--;
+for(const e of enemies){if(!e.alive)continue;
+e.x+=e.dir*(1.1+lvl*.3);if(Math.abs(e.x-e.x0)>80)e.dir*=-1;
+if(ov2(P,e)){
+if(P.vy>0&&pb<=e.y+10){e.alive=0;P.vy=-8;score+=50;snd(220,.12,"sawtooth",.1,80);boom(e.x+14,e.y+10,10,"#a78bfa");ftxt(e.x,e.y-10,"+50")}
+else if(!P.inv)hurt(0)}}
+if(boss&&boss.alive){const b=boss;if(!b.seen&&P.x>b.x0-250){b.seen=1;msg="⚠️ BOSS: Radon! Stomp it & answer!";msgT=160;snd(100,.5,"sawtooth",.12,60)}
+b.x+=b.dir*(1.4+(3-b.hp)*.6);if(b.x<b.x0||b.x>b.x1)b.dir*=-1;b.t++;if(b.t%150===0)b.vy=-10;b.y+=b.vy;b.vy+=G;if(b.y>280){b.y=280;b.vy=0}if(b.inv>0)b.inv--;
+if(ov2(P,b)){if(P.vy>0&&pb<=b.y+24&&!b.inv){b.inv=120;P.vy=-11;snd(200,.15,"sawtooth",.1,80);hit(b,BQ[3-b.hp]);return}else if(!P.inv&&!b.inv)hurt(0)}}
+for(const u of pus)if(!u.got&&ov2(P,u)){u.got=1;snd(660,.15,"triangle",.1,1200);if(u.t==="S"){shield=1;msg="🛡 Shield!"}else{magnet=600;msg="🧲 Magnet!"}msgT=60;boom(u.x+12,u.y+12,12,"#fff")}
+if(magnet>0)magnet--;
+for(const c of coins){if(c.got)continue;if(magnet>0){const dx=P.x+13-c.x,dy=P.y+18-c.y,d=Math.hypot(dx,dy)||1;if(d<170){c.x+=dx/d*6;c.y+=dy/d*6}}if(ov2(P,c)){c.got=1;score+=10;snd(988,.07,"square",.05);boom(c.x+8,c.y+8,5,"#fde047")}}
+parts=parts.filter(p=>(p.x+=p.vx,p.y+=p.vy,p.vy+=p.txt?0:.3,--p.t>0));
+const used=solids.filter(s=>s.b&&s.used).length;
+if(P.x>L.len-90){
+if(used<L.bx.length||(boss&&boss.alive)){msg=boss&&boss.alive?"Defeat the boss first!":"Hit all ? blocks to unlock the flag!";msgT=2}
+else{score+=200;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.2,"square",.07),i*120));if(lvl<LV.length-1){lvl++;load();msg=L.name;msgT=120}else over(true)}}
+cam=Math.max(0,Math.min(P.x-260,L.len-W));
+if(msgT>0)msgT--}
+
+function draw(){
+const c=document.getElementById("c");if(!c)return;const x=c.getContext("2d");
+x.clearRect(0,0,W,H);
+const sk=[["#4aa8f5","#d4f0ff"],["#ff8a7a","#ffe3b3"],["#2b1055","#7597de"]][lvl];
+const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,sk[0]);gr.addColorStop(1,sk[1]);x.fillStyle=gr;x.fillRect(0,0,W,H);
+x.fillStyle="rgba(255,255,255,.22)";for(let i=-1;i<4;i++){const hx=i*300-(cam*.4)%300;x.beginPath();x.arc(hx+150,380,150,Math.PI,0);x.fill()}
+x.fillStyle="rgba(255,255,255,.92)";[[100,60],[420,40],[760,80],[1100,50]].forEach(q=>{const cx=((q[0]-cam*.3)%1200+1200)%1200-100;x.beginPath();x.arc(cx,q[1],22,0,7);x.arc(cx+24,q[1]+4,18,0,7);x.arc(cx+46,q[1]+8,14,0,7);x.fill()});
+x.save();x.translate(-cam,0);
+for(const s of solids){
+if(s.b){x.fillStyle=s.used?"#8a8a8a":"#f5b301";x.fillRect(s.x,s.y,s.w,s.h);x.strokeStyle="#7a5a00";x.strokeRect(s.x,s.y,s.w,s.h);
+x.fillStyle="#fff";x.font="bold 20px sans-serif";x.textAlign="center";x.fillText(s.used?"✓":"?",s.x+16,s.y+23)}
+else{x.fillStyle=s.m?"#64748b":s.g?"#8b5a2b":"#a9743c";x.fillRect(s.x,s.y,s.w,s.h);x.fillStyle=s.m?"#38bdf8":"#3fae49";x.fillRect(s.x,s.y,s.w,s.m?5:8)}}
+// flag
+const fx=L.len-60;x.fillStyle="#555";x.fillRect(fx,200,5,160);x.fillStyle=solids.filter(s=>s.b&&s.used).length>=L.bx.length?"#22c55e":"#ef4444";x.fillRect(fx+5,200,36,24);
+for(const u of pus){if(u.got)continue;const bob=Math.sin(Date.now()/250+u.x)*4;x.fillStyle=u.t==="S"?"#38bdf8":"#f43f5e";x.beginPath();x.arc(u.x+12,u.y+12+bob,13,0,7);x.fill();x.strokeStyle="#fff";x.lineWidth=2;x.stroke();x.font="16px sans-serif";x.textAlign="center";x.fillText(u.t==="S"?"🛡":"🧲",u.x+12,u.y+18+bob)}
+if(boss&&boss.alive){const b=boss;x.save();if(b.inv&&(b.inv>>2)%2)x.globalAlpha=.4;x.fillStyle="#be123c";x.beginPath();x.arc(b.x+40,b.y+40,40,0,7);x.fill();x.fillStyle="#fff";x.fillRect(b.x+20,b.y+26,14,16);x.fillRect(b.x+46,b.y+26,14,16);x.fillStyle="#000";x.fillRect(b.x+27,b.y+32,6,8);x.fillRect(b.x+47,b.y+32,6,8);x.fillRect(b.x+22,b.y+54,36,6);x.fillStyle="#fff";x.font="bold 14px sans-serif";x.textAlign="center";x.fillText("Rn-222",b.x+40,b.y+80);x.restore();x.fillStyle="#333";x.fillRect(b.x,b.y-14,80,8);x.fillStyle="#22c55e";x.fillRect(b.x,b.y-14,80*b.hp/3,8)}
+for(const c of coins){if(c.got)continue;const bob=Math.sin(Date.now()/200+c.x)*3;x.fillStyle="#facc15";x.beginPath();x.arc(c.x+8,c.y+8+bob,8,0,7);x.fill();x.strokeStyle="#b45309";x.lineWidth=2;x.stroke();x.fillStyle="#fff7b0";x.fillRect(c.x+5,c.y+4+bob,2,6)}
+for(const e of enemies){if(!e.alive)continue;x.fillStyle="#7c3aed";x.beginPath();x.arc(e.x+14,e.y+12,14,0,7);x.fill();x.fillStyle="#fff";x.font="bold 12px sans-serif";x.textAlign="center";x.fillText("n⁰",e.x+14,e.y+16)}
+if(!(P.inv>0&&(P.inv>>2)%2)){
+x.fillStyle="#2563eb";x.fillRect(P.x,P.y+14,P.w,P.h-14);
+x.fillStyle="#fcd5b0";x.fillRect(P.x+3,P.y+4,P.w-6,14);
+x.fillStyle="#dc2626";x.fillRect(P.x,P.y,P.w,8);x.fillRect(P.x+(P.face>0?10:-4),P.y+4,P.w-6,4);
+x.fillStyle="#000";x.fillRect(P.x+(P.face>0?16:6),P.y+9,3,3)}
+if(shield){x.strokeStyle="rgba(56,189,248,.9)";x.lineWidth=3;x.fillStyle="rgba(56,189,248,.2)";x.beginPath();x.arc(P.x+13,P.y+20,28,0,7);x.fill();x.stroke()}
+for(const p of parts){if(p.txt){x.fillStyle=p.c;x.font="bold 16px sans-serif";x.textAlign="center";x.fillText(p.txt,p.x,p.y)}else{x.fillStyle=p.c;x.fillRect(p.x,p.y,5,5)}}
+x.restore();
+const pill=(t,px,w)=>{x.fillStyle="rgba(15,20,40,.7)";x.beginPath();x.roundRect(px,8,w,28,14);x.fill();x.fillStyle="#fff";x.font="bold 14px sans-serif";x.textAlign="center";x.fillText(t,px+w/2,27)};
+pill(L.name.split(":")[0],10,96);pill("⭐ "+score,114,90);if(streak>1)pill("🔥 x"+streak,320,80);if(shield)pill("🛡",410,50);if(magnet>0)pill("🧲 "+Math.ceil(magnet/60),466,70);if(boss&&boss.alive)pill("👾 "+"❤".repeat(boss.hp),545,100);pill("❤️".repeat(Math.max(lives,0)),212,100);pill("? "+solids.filter(s=>s.b&&s.used).length+"/"+L.bx.length,W-90,80);
+if(msgT>0){x.textAlign="center";x.fillStyle="#000";x.font="bold 22px sans-serif";x.fillText(msg,W/2,110)}}
+
+function loop(){if(!run)return;update();draw();requestAnimationFrame(loop)}
+addEventListener("keydown",e=>{const k=e.key;if(k==="ArrowLeft"||k==="a")K.l=1;if(k==="ArrowRight"||k==="d")K.r=1;if(k===" "||k==="ArrowUp"||k==="w"){K.j=1;if(run)e.preventDefault()}});
+addEventListener("keyup",e=>{const k=e.key;if(k==="ArrowLeft"||k==="a")K.l=0;if(k==="ArrowRight"||k==="d")K.r=0;if(k===" "||k==="ArrowUp"||k==="w")K.j=0});
+
+function survey(){
+app.innerHTML=`<div class="card"><h2>Level of Acceptability</h2><p>5 Strongly Agree · 4 Agree · 3 Neutral · 2 Disagree · 1 Strongly Disagree</p>
+${CRIT.map((c,i)=>`<div class="row"><label>${c}</label><div class="scale" data-i="${i}">${[1,2,3,4,5].map(n=>`<button data-n="${n}">${n}</button>`).join("")}</div></div>`).join("")}
+<button class="btn" id="sub">Compute acceptability</button><div id="err" class="fb hid">Please rate all five items.</div></div>`;
+app.querySelectorAll(".scale").forEach(sc=>sc.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+sc.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");rate[+sc.dataset.i]=+b.dataset.n}));
+document.getElementById("sub").onclick=()=>{if(rate.includes(0)){document.getElementById("err").classList.remove("hid");return}result()}}
+const interp=m=>m>=4.21?"Highly Acceptable":m>=3.41?"Acceptable":m>=2.61?"Moderately Acceptable":m>=1.81?"Slightly Acceptable":"Not Acceptable";
+function result(){
+const m=rate.reduce((a,b)=>a+b,0)/5;
+app.innerHTML=`<div class="card"><h2>Acceptability result</h2><div class="big">${m.toFixed(2)}</div><p><b>${interp(m)}</b></p>
+<table><tr><th>Criterion</th><th>Rating</th></tr>${CRIT.map((c,i)=>`<tr><td>${c.split(":")[0]}</td><td>${rate[i]}</td></tr>`).join("")}</table>
+<p style="font-size:12px">4.21–5.00 Highly Acceptable · 3.41–4.20 Acceptable · 2.61–3.40 Moderately · 1.81–2.60 Slightly · 1.00–1.80 Not Acceptable</p>
+<button class="btn" onclick="home()">Back to start</button></div>`}
+home();
+</script>
+</body>
+</html>
